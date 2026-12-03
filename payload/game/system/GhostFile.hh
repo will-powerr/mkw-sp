@@ -145,7 +145,10 @@ class GhostFile {
 public:
     RawMii rawMii() const;
     Time raceTime() const;
+    void setType(u32 t);
     u32 courseId() const;
+    u8 ghostType();
+    void readHeader(const u8 *raw);
     void writeHeader(RawGhostHeader *header);
     std::optional<u32> write(u8 *raw);
 
@@ -162,12 +165,15 @@ private:
     u8 m_year;
     u8 m_month;
     u8 m_day;
-    u8 _c3[0xcc - 0xc3];
+    u8 _c3[0xc7 - 0xc3];
+    u8 m_ghostType; // 0xC7
+    u8 _c8[0xcc - 0xc8];
     u8 m_country;
     u8 _cd[0xd0 - 0xcd];
     u32 m_inputsSize;
     u8 *m_inputs;
 };
+
 static_assert(sizeof(GhostFile) == 0xd8);
 
 class GhostGroup {

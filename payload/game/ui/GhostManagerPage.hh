@@ -31,9 +31,14 @@ public:
 
     void REPLACED(process)();
     REPLACE void process();
+    static void setupTimeAttack(bool isRace, bool fromReplay);
     bool requestGhostReplay();
     bool requestGhostRace(bool isNewRecord, bool fromReplay);
     void requestPopulate();
+    System::GhostFile *REPLACED(find)(u32 type, s32 licenseId, Registry::Course courseId);
+    REPLACE System::GhostFile *find(u32 type, s32 licenseId, Registry::Course courseId);
+    static System::GhostFile* SetPreviewGhost(const u8 *raw);
+    static void ClearPreviewGhost();
     void repopulate();
     const SPList *list() const;
 
@@ -49,7 +54,7 @@ private:
     REPLACE void setupGhostReplay(bool isStaffGhost);
     REPLACE void setupGhostRace(bool isStaffGhost, bool isNewRecord, bool fromReplay);
 
-    static void setupTimeAttack(bool isRace, bool fromReplay);
+    
 
     u8 _0044[0x0054 - 0x0044];
     System::GhostGroup *m_groups[8];

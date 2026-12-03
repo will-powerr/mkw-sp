@@ -1,12 +1,100 @@
 #include "sp/SaveStateManager.hh"
-
+#include "game/system/RaceConfig.hh"
+#include "game/system/GhostFile.h"
+#include "game/system/GhostFile.hh"
 #include <game/system/SaveManager.hh>
 #include <game/ui/SectionManager.hh>
+#include "game/ui/GhostManagerPage.hh"
+#include "sp/storage/Sdi.h"
+
 extern "C" {
 #include <sp/Commands.h>
 }
 
 #include <cstring>
+
+
+void toWideString(const char *src, wchar_t *dst, u32 capacity) {
+    u32 i = 0;
+
+    while (src[i] != '\0' && i + 1 < capacity) {
+        dst[i] = static_cast<unsigned char>(src[i]);
+        ++i;
+    }
+
+    dst[i] = L'\0';
+}
+
+sp_define_command("/watch_replay", "Watch a specified ghost replay.", const char *tmp) {
+
+    OSReport("%s\n", tmp);
+
+    char path[256];
+    if (!sscanf(tmp, "/watch_replay %s", &path)) {
+        OSReport("&aUsage /watch_replay <path>\n");
+        return;
+    }
+
+    OSReport("Path: %s\n", path);
+
+    auto *sectionManager = UI::SectionManager::Instance();
+    auto *saveManager = System::SaveManager::Instance();
+    auto *raceConfig = System::RaceConfig::Instance();
+    auto *context = sectionManager->globalContext();
+    auto &menuScenario = raceConfig->menuScenario();
+
+    saveManager->selectSPLicense(0);
+    saveManager->selectLicense(0);
+
+    // wait for ghosts to load
+    saveManager->loadGhostHeadersAsync(0, nullptr);
+    while (saveManager->isBusy()) {
+        OSSleepMilliseconds(1);
+    }
+    if (saveManager->ghostCount() == 0) {
+        OSReport("&aNo ghosts found\n");
+        return;
+    }
+
+    wchar_t widePath[256];
+    toWideString(path, widePath, 255);
+    widePath[255] = L'\0';
+
+    auto info = SP::Storage::Stat(widePath);
+
+    if (!info) {
+        OSReport("Ghost not found at %s\n", path);
+        return;
+    }
+
+    // identifier for the specific ghost we are looking for
+    SP::Storage::NodeId nodeId = info->id;
+    u32 ghostIndex = saveManager->ghostIndex(nodeId);
+
+     // TODO: pick by filename or course instead
+    auto *header = saveManager->rawGhostHeader(ghostIndex);
+    // set up a time attack with the right course
+    context->m_timeAttackGhostType = GHOST_TYPE_RACE;
+    context->m_timeAttackCourseId = header->courseId;
+    context->m_timeAttackLicenseId = 0;
+    context->m_timeAttackGhostCount = 1;
+    context->m_timeAttackGhostIndices[0] = ghostIndex;
+
+    saveManager->loadGhostAsync(0, 0, 0, 0);
+    while (saveManager->isBusy()) {
+        OSSleepMilliseconds(1);
+    }
+
+    UI::GhostManagerPage::setupTimeAttack(false, false);
+
+    // dont want to see nintendo flag
+    System::GhostFile* preview_hdr = UI::GhostManagerPage::SetPreviewGhost((*menuScenario.ghostBuffer)[0]);
+    preview_hdr->setType(GHOST_TYPE_PERSONAL_BEST);
+
+    sectionManager->setNextSection(UI::SectionId::WatchReplay, UI::Page::Anim::Next);
+    sectionManager->startChangeSection(1, 0xff);
+
+}
 
 sp_define_command("/example_command", "Example command", const char *tmp) {
     (void)tmp;
@@ -72,6 +160,26 @@ sp_define_command("/section", "Transition to a certain game section", const char
 
     sectionManager->setNextSection(sectionId, anim);
     sectionManager->startChangeSection(5, 0xff);
+
+}
+
+sp_define_command("/list_pages", "lists all pages", const char *) {
+    auto *sectionManager = UI::SectionManager::Instance();
+    if (sectionManager == nullptr) {
+        OSReport("&aError: Section manager unavailable\n");
+        return;
+    }
+    auto *section = sectionManager->currentSection();
+    if (section == nullptr) {
+        OSReport("&aError: No current section\n");
+        return;
+    }
+
+    for (u32 id = 0; id < static_cast<u32>(UI::PageId::Max); id++) {
+        if (section->page(static_cast<UI::PageId>(id)) != nullptr) {
+            OSReport("page 0x%X present\n", id);
+        }
+    }
 }
 
 sp_define_command("/set", "Sets a .ini setting key-value", const char *tmp) {

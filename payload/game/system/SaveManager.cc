@@ -210,6 +210,14 @@ bool SaveManager::saveGhostResult() const {
     return m_saveGhostResult;
 }
 
+u32 SaveManager::ghostIndex(SP::Storage::NodeId n_id) {
+    for (auto i = 0; i < ghostCount(); i++) {
+        if (n_id == m_ghostIds[i]) {
+            return i;
+        }
+    }
+}
+
 void SaveManager::saveLicensesAsync() {
     if (m_spCurrentLicense) {
         auto *context = UI::SectionManager::Instance()->globalContext();

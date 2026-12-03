@@ -419,6 +419,14 @@ u32 GhostFile::courseId() const {
     return m_courseId;
 }
 
+void GhostFile::setType(u32 t) {
+    m_ghostType = t;
+}
+
+u8 GhostFile::ghostType() {
+    return m_ghostType;
+}
+
 std::optional<u32> GhostFile::write(u8 *raw) {
     memset(raw, 0, 0x2800);
 

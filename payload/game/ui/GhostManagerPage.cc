@@ -148,4 +148,27 @@ void GhostManagerPage::setupTimeAttack(bool isRace, bool fromReplay) {
     menuScenario.teams = false;
 }
 
+static System::GhostFile s_previewFile;   // zero-initialized
+static bool s_previewActive = false;
+
+System::GhostFile* GhostManagerPage::SetPreviewGhost(const u8 *raw) {
+    OSReport("Preview GhostFile address: %p\n", &s_previewFile);
+    OSReport("Raw type byte: %02X\n", raw[0x0C]);
+    OSReport("Parsed type: %02X\n", s_previewFile.ghostType());
+    s_previewFile.readHeader(raw);
+    s_previewActive = true;
+    return &s_previewFile;
+}
+
+void GhostManagerPage::ClearPreviewGhost() { s_previewActive = false; }
+
+
+System::GhostFile *GhostManagerPage::find(u32 type, s32 licenseId, Registry::Course courseId) {
+    auto *section = SectionManager::Instance()->currentSection();
+    if (s_previewActive && section && section->id() == SectionId::WatchReplay) {
+        return &s_previewFile;
+    }
+    return REPLACED(find)(type, licenseId, courseId);
+}
+
 } // namespace UI

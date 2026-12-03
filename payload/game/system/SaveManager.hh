@@ -120,6 +120,7 @@ public:
 
     static REPLACE SaveManager *CreateInstance();
     static SaveManager *Instance();
+    u32 ghostIndex(SP::Storage::NodeId n_id);
 
 private:
     void init();
