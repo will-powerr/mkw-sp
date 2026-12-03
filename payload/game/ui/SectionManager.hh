@@ -23,7 +23,8 @@ public:
     REPLACE void createSection();
     void REPLACED(destroySection)();
     REPLACE void destroySection();
-    void calc();
+    void REPLACED(calc)();
+    REPLACE void calc(); // way to interact with game externally
     void REPLACED(startChangeSection)(s32 delay, u32 color);
     REPLACE void startChangeSection(s32 delay, u32 color);
     void transitionToError(u32 errorCode);

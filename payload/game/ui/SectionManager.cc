@@ -1,10 +1,12 @@
 #include "SectionManager.hh"
-
 #include "game/host_system/Scene.hh"
 #include "game/host_system/SystemManager.hh"
 #include "game/system/SaveManager.hh"
-
+extern "C" {
+    #include <sp/Commands.h>
+}
 #include <sp/WU8Library.hh>
+#include <sp/storage/Storage.hh>
 
 namespace UI {
 
@@ -30,6 +32,61 @@ SaveManagerProxy *SectionManager::saveManagerProxy() {
 
 GlobalContext *SectionManager::globalContext() {
     return m_globalContext;
+}
+
+void SectionManager::calc() {
+    REPLACED(calc)();
+
+    static bool checkedStartupFlag = false;
+
+    if (checkedStartupFlag) {
+        return;
+    }
+
+    checkedStartupFlag = true;
+
+    constexpr wchar_t triggerPath[] = L"/mkw-sp/launch.txt";
+
+    auto info = SP::Storage::Stat(triggerPath);
+
+    if (!info || info->type != SP::Storage::NodeType::File) {
+        return;
+    }
+
+    char buffer[256] = {};
+
+    auto size = SP::Storage::ReadFile(
+        triggerPath,
+        buffer,
+        sizeof(buffer) - 1
+    );
+
+    if (!size) {
+        return;
+    } else {
+        SP::Storage::Remove(triggerPath, true); // dont trigger again
+    }
+
+    buffer[*size] = '\0';
+    for (u32 i = 0; i < *size; i++) {
+        if (buffer[i] == '\r' || buffer[i] == '\n') {
+            buffer[i] = '\0';
+            break;
+        }
+    } //strcspn
+
+    if (buffer[0] == '\0') {
+        return; //invalid path
+    }
+    
+    char commandText[300];
+    snprintf(commandText, sizeof(commandText), "/watch_replay %s", buffer);
+
+    const Command *command = Commands_match(commandText);
+    if (command && command->onBegin) {
+        command->onBegin(commandText);
+    }
+
 }
 
 void SectionManager::init() {
