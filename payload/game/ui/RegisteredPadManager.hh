@@ -10,6 +10,8 @@ public:
     void setDriftIsAuto(u32 localPlayerId, bool driftIsAuto);
     void setFlags(u32 localPlayerId, u32 flags);
     void _8061B5A4();
+    REPLACE s32 findDisconnectedControllers() const;
+    s32 REPLACED(findDisconnectedControllers)() const;
 
 private:
     u8 _00[0x5c - 0x00];

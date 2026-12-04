@@ -1,6 +1,6 @@
 {
     "1": null,
-    "2000": "OK",
+    "2000": "Watch Replay",
     "2001": "←{arg back button|0}Back",
     "2002": "Yes",
     "2003": "No",
@@ -840,7 +840,7 @@
     "6009": "Top 10",
     "6010": "Start Time Trial",
     "6011": "Challenge this Ghost Data",
-    "6012": "Watch Replay",
+    "6012": "Ghost",
     "6013": "Erase Ghost Data",
     "6014": "Send Ghost Data",
     "6015": "Challenge this Ghost Data",

@@ -11,6 +11,14 @@ extern "C" {
 #include <type_traits>
 #include <utility>
 
+// Global flag to wrap around the REPLAY preprocessor definition.
+#ifdef REPLAY
+inline constexpr bool s_isLaunchPending = true;
+#else
+inline constexpr bool s_isLaunchPending = false;
+#endif
+
+
 // This works on Clang, too. Not limited to function arguments.
 #define ALIGNED_STRING(s) \
     []() { \

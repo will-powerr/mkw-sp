@@ -8,6 +8,8 @@ extern "C" {
 #include <sp/WU8Library.hh>
 #include <sp/storage/Storage.hh>
 
+extern "C" bool launchRequested();
+
 namespace UI {
 
 Section *SectionManager::currentSection() {
@@ -36,61 +38,15 @@ GlobalContext *SectionManager::globalContext() {
 
 void SectionManager::calc() {
     REPLACED(calc)();
-
-    static bool checkedStartupFlag = false;
-
-    if (checkedStartupFlag) {
-        return;
-    }
-
-    checkedStartupFlag = true;
-
-    constexpr wchar_t triggerPath[] = L"/mkw-sp/launch.txt";
-
-    auto info = SP::Storage::Stat(triggerPath);
-
-    if (!info || info->type != SP::Storage::NodeType::File) {
-        return;
-    }
-
-    char buffer[256] = {};
-
-    auto size = SP::Storage::ReadFile(
-        triggerPath,
-        buffer,
-        sizeof(buffer) - 1
-    );
-
-    if (!size) {
-        return;
-    } else {
-        SP::Storage::Remove(triggerPath, true); // dont trigger again
-    }
-
-    buffer[*size] = '\0';
-    for (u32 i = 0; i < *size; i++) {
-        if (buffer[i] == '\r' || buffer[i] == '\n') {
-            buffer[i] = '\0';
-            break;
-        }
-    } //strcspn
-
-    if (buffer[0] == '\0') {
-        return; //invalid path
-    }
-    
-    char commandText[300];
-    snprintf(commandText, sizeof(commandText), "/watch_replay %s", buffer);
-
-    const Command *command = Commands_match(commandText);
-    if (command && command->onBegin) {
-        command->onBegin(commandText);
-    }
-
 }
 
 void SectionManager::init() {
     REPLACED(init)();
+
+    if (launchRequested()) {
+        m_nextSectionId = SectionId::WatchReplay;
+        m_registeredPadManager.setFlags(0, 0x124 /* 1st GCN controller */);
+    }
 
     if (SP::WU8Library::ShouldExtract()) {
         m_nextSectionId = SectionId::WU8Library;

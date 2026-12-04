@@ -33,7 +33,8 @@ public:
 
 private:
     Section *m_currentSection;
-    u8 _04[0x0c - 0x04];
+    SectionId m_bootSectionId;      // 0x04 (was padding)
+    u8 _08[0x0c - 0x08];
     SectionId m_nextSectionId;
     SectionId m_lastSectionId;
     u32 m_currentAnimDir;

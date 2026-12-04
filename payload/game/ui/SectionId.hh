@@ -155,7 +155,7 @@ enum class SectionId {
     // ^^ All channel sections vv
     // 0x84 replaces OnlineServer
 
-    Unknown82 = 0x82,
+    Unknown82 = 0x82, // downloaded ghost screen
     CompetitionChannel = 0x85,
     CompetitionChangeCharacter = 0x86,
     CompetitionSubmitRecord = 0x87,

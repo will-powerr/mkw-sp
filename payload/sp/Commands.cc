@@ -6,6 +6,7 @@
 #include <game/ui/SectionManager.hh>
 #include "game/ui/GhostManagerPage.hh"
 #include "sp/storage/Sdi.h"
+#include <sp/IOSDolphin.hh>
 
 extern "C" {
 #include <sp/Commands.h>
@@ -91,9 +92,28 @@ sp_define_command("/watch_replay", "Watch a specified ghost replay.", const char
     System::GhostFile* preview_hdr = UI::GhostManagerPage::SetPreviewGhost((*menuScenario.ghostBuffer)[0]);
     preview_hdr->setType(GHOST_TYPE_PERSONAL_BEST);
 
-    sectionManager->setNextSection(UI::SectionId::WatchReplay, UI::Page::Anim::Next);
-    sectionManager->startChangeSection(1, 0xff);
+    if (SP::IOSDolphin::Open()) {
+            SP::IOSDolphin::SetSpeedLimit(100);
+            SP::IOSDolphin::Close();
+    }
 
+    auto &pads = UI::SectionManager::Instance()->registeredPadManager();
+    pads.setFlags(0, 0x112); // first wii remote and nunchuck
+    pads._8061B5A4();
+
+    // sectionManager->setNextSection(UI::SectionId::WatchReplay, UI::Page::Anim::Next);
+    // sectionManager->startChangeSection(1, 0xff);
+
+}
+
+sp_define_command("/pad", "Set the menu pad flags", const char *tmp) {
+    u32 value = 0;
+    if (sscanf(tmp, "/pad %x", &value) != 1) {
+        OSReport("Usage: /pad <hex>\n");
+        return;
+    }
+    UI::SectionManager::Instance()->registeredPadManager().setFlags(0, value);
+    OSReport("setFlags(0, 0x%X)\n", value);
 }
 
 sp_define_command("/example_command", "Example command", const char *tmp) {
@@ -107,6 +127,15 @@ sp_define_command("/ui_info", "Dump information about the UI state to the consol
     auto *sectionManager = UI::SectionManager::Instance();
     auto *section = sectionManager->currentSection();
     section->logDebuggingInfo(!strcmp(tmp, "/ui_info v"));
+}
+
+sp_define_command("/padinit", "Run pad init, then set flags", const char *tmp) {
+    u32 value = 0x001;
+    sscanf(tmp, "/padinit %x", &value);
+    auto &pads = UI::SectionManager::Instance()->registeredPadManager();
+    pads._8061B5A4();
+    pads.setFlags(0, value);
+    OSReport("padinit: _8061B5A4 then setFlags(0, 0x%X)\n", value);
 }
 
 sp_define_command("/store", "", const char *tmp) {
@@ -127,6 +156,23 @@ sp_define_command("/reload", "", const char *tmp) {
     } else {
         OSReport("SaveStateManager not initialized\n");
     }
+}
+
+sp_define_command("/cam", "Set the menu camera mode (test)", const char *tmp) {
+    u32 value = 0;
+    if (sscanf(tmp, "/cam %x", &value) != 1) {
+        OSReport("Usage: /cam <hex>\n");
+        return;
+    }
+
+    auto *raceConfig = System::RaceConfig::Instance();
+    if (raceConfig == nullptr) {
+        OSReport("/cam: RaceConfig unavailable\n");
+        return;
+    }
+
+    raceConfig->menuScenario().cameraMode = value;
+    OSReport("cameraMode = %u (0x%X)\n", value, value);
 }
 
 sp_define_command("/section", "Transition to a certain game section", const char *tmp) {

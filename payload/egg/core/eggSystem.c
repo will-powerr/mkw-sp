@@ -8,7 +8,13 @@
 // IOS KBD module is not supported on this platform
 static bool sConsoleInputUnavailable = false;
 
+bool consumeLaunchRequest(void);
+void handleLaunchRequest(void);
+
 void my_onBeginFrame(void * /* system */) {
+
+
+
     Item_beginFrame();
     if (sConsoleInputUnavailable) {
         return;
@@ -23,6 +29,10 @@ void my_onBeginFrame(void * /* system */) {
             sConsoleInputUnavailable = true;
             return;
         }
+    }
+
+    if (consumeLaunchRequest()) {
+        handleLaunchRequest();
     }
 
     SP_ProcessConsoleInput();
