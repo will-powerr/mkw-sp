@@ -6,6 +6,8 @@
 #include <game/ui/SectionManager.hh>
 #include "game/ui/GhostManagerPage.hh"
 #include "sp/storage/Sdi.h"
+#include <game/ui/ControlGroup.hh>
+#include <game/ui/UIControl.hh>
 #include <sp/IOSDolphin.hh>
 
 extern "C" {
@@ -75,9 +77,9 @@ sp_define_command("/watch_replay", "Watch a specified ghost replay.", const char
      // TODO: pick by filename or course instead
     auto *header = saveManager->rawGhostHeader(ghostIndex);
     // set up a time attack with the right course
-    context->m_timeAttackGhostType = GHOST_TYPE_RACE;
+    context->m_timeAttackGhostType = GHOST_TYPE_PERSONAL_BEST;
     context->m_timeAttackCourseId = header->courseId;
-    context->m_timeAttackLicenseId = 0;
+    context->m_timeAttackLicenseId = -1;
     context->m_timeAttackGhostCount = 1;
     context->m_timeAttackGhostIndices[0] = ghostIndex;
 
@@ -86,7 +88,17 @@ sp_define_command("/watch_replay", "Watch a specified ghost replay.", const char
         OSSleepMilliseconds(1);
     }
 
+    OSReport("menu camera=%u race camera=%u\n",
+         System::RaceConfig::Instance()->menuScenario().cameraMode,
+         System::RaceConfig::Instance()->raceScenario().cameraMode);
+
     UI::GhostManagerPage::setupTimeAttack(false, false);
+    OSReport("menu camera=%u race camera=%u\n",
+         System::RaceConfig::Instance()->menuScenario().cameraMode,
+
+         System::RaceConfig::Instance()->raceScenario().cameraMode);
+
+    menuScenario.cameraMode = 0;
 
     // dont want to see nintendo flag
     System::GhostFile* preview_hdr = UI::GhostManagerPage::SetPreviewGhost((*menuScenario.ghostBuffer)[0]);
@@ -102,8 +114,66 @@ sp_define_command("/watch_replay", "Watch a specified ghost replay.", const char
     pads._8061B5A4();
 
     // sectionManager->setNextSection(UI::SectionId::WatchReplay, UI::Page::Anim::Next);
-    // sectionManager->startChangeSection(1, 0xff);
+    //sectionManager->startChangeSection(1, 0xff);
 
+}
+
+static void printControlGroup(UI::ControlGroup *group, int depth) {
+    if (group == nullptr || group->m_data == nullptr) {
+        return;
+    }
+    for (s32 i = 0; i < group->m_size; i++) {
+        UI::UIControl *control = group->m_data[i];
+        if (control == nullptr) {
+            continue;
+        }
+        OSReport("%*s%s visible=%d\n", depth * 2, "",
+                 control->getTypeName(), control->getVisible());
+        printControlGroup(&control->m_children, depth + 1);
+    }
+}
+
+sp_define_command("/controls", "List the active UI controls on the current screen", const char *) {
+    auto *section = UI::SectionManager::Instance()->currentSection();
+    if (section == nullptr) {
+        OSReport("controls: no section\n");
+        return;
+    }
+    for (u32 id = 0; id < static_cast<u32>(UI::PageId::Max); id++) {
+        auto *page = section->page(static_cast<UI::PageId>(id));
+        if (page == nullptr) {
+            continue;
+        }
+        OSReport("page 0x%X\n", id);
+        printControlGroup(&page->controlGroup(), 1);
+    }
+}
+
+sp_define_command("/resname", "Log the current section's archive name", const char *) {
+    auto *section = UI::SectionManager::Instance()->currentSection();
+    if (section == nullptr) {
+        OSReport("resname: no section\n");
+        return;
+    }
+    OSReport("section=0x%X resource=%s\n",
+             static_cast<u32>(section->id()),
+             UI::Section::GetResourceName(section->id()));
+}
+
+sp_define_command("/dumpscene", "Log the replay setup", const char *) {
+    auto &ms = System::RaceConfig::Instance()->menuScenario();
+    auto *ctx = UI::SectionManager::Instance()->globalContext();
+
+    OSReport("camera=%u gameMode=%u engine=%u playerCount=%u screenCount=%u localPlayers=%u\n",
+             ms.cameraMode, ms.gameMode, ms.engineClass,
+             ms.playerCount, ms.screenCount, ms.localPlayerCount);
+    OSReport("p0 type=%u controller=%u character=%u vehicle=%u\n",
+             ms.players[0].type, ms.players[0].controllerId,
+             ms.players[0].characterId, ms.players[0].vehicleId);
+    OSReport("ctx ghostType=%u license=%d course=%u ghostCount=%u\n",
+             ctx->m_timeAttackGhostType, ctx->m_timeAttackLicenseId,
+             ctx->m_timeAttackCourseId, ctx->m_timeAttackGhostCount);
+    OSReport("section=0x%X\n", UI::SectionManager::Instance()->currentSection()->id());
 }
 
 sp_define_command("/pad", "Set the menu pad flags", const char *tmp) {

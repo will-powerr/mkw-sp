@@ -21,6 +21,7 @@ void RaceMenuPage::onButtonFront(PushButton *button, u32 localPlayerId) {
     auto &menuScenario = System::RaceConfig::Instance()->menuScenario();
 
     auto buttonId = static_cast<ButtonId>(button->m_index);
+    OSReport("onButtonFront: id=0x%X\n", static_cast<u32>(buttonId));
     switch (buttonId) {
     case ButtonId::Restart1:
     case ButtonId::Restart3:
@@ -43,6 +44,9 @@ void RaceMenuPage::onButtonFront(PushButton *button, u32 localPlayerId) {
             REPLACED(onButtonFront)(button, localPlayerId);
             return;
         }
+    case ButtonId::QuitReplay:
+        goToPowerOff(button, localPlayerId);
+        break;
     case ButtonId::Settings:
         onSettingsButtonFront(button, localPlayerId);
         break;
@@ -160,6 +164,12 @@ bool RaceMenuPage::IsLastMatch() {
     }
 
     return REPLACED(IsLastMatch)();
+}
+
+void RaceMenuPage::goToPowerOff(PushButton *button, u32 /* localPlayerId */) {
+    auto *sectionManager = UI::SectionManager::Instance();
+    sectionManager->setNextSection(SectionId::PowerOffWii, Page::Anim::Next);
+    sectionManager->startChangeSection(button->getDelay(), 0xff);
 }
 
 } // namespace UI

@@ -13,7 +13,10 @@ PATCH_BL_START(Camera_805a2034, 0x68)
     lwz r4, 0x0 (r4)
     lwz r4, 0x0 (r4)
     cmpwi r4, 0x34
+    beq 1f
+    cmpwi r4, 0x33
     bnelr
+1:
 
     // If that's the case pretend that it's live view to attach the camera to every player
     li r0, 0x6
@@ -40,7 +43,10 @@ PATCH_BL_START(Camera_805a21d0, 0xf4)
     lwz r4, 0x0 (r4)
     lwz r4, 0x0 (r4)
     cmpwi r4, 0x34
+    beq 1f
+    cmpwi r4, 0x33
     bnelr
+1:
 
     lwz r4, 0x340 (r29)
     cmpwi r4, 0x0
@@ -56,6 +62,8 @@ PATCH_BL_START(Camera_805a21d0, 0x7a0)
     lwz r4, 0x0 (r4)
     lwz r4, 0x0 (r4)
     cmpwi r4, 0x34
+    beqlr
+    cmpwi r4, 0x33
     beqlr
 
     ori r0, r0, 0x4 // Original instruction

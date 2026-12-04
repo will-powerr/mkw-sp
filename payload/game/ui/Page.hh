@@ -73,6 +73,7 @@ public:
         }
         return nullptr;
     }
+    ControlGroup &controlGroup() { return m_controlGroup; }
 
 protected:
     void setInputManager(MenuInputManager *inputManager);

@@ -19,7 +19,7 @@ namespace UI {
 
 SectionId ArgumentParser::parse() {
 
-    OSReport("[parse] call");
+    //OSReport("[parse] call");
     constexpr wchar_t triggerPath[] = L"/mkw-sp/launch.txt";
 
     auto info = SP::Storage::Stat(triggerPath);

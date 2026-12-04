@@ -174,6 +174,8 @@ asset_in_files = {
         os.path.join('bg', 'ctrl', 'MenuObiTitleTextOption.brctr.json5'),
         # Channel
         os.path.join('button', 'ctrl', 'ServicePackChannelButton.brctr.json5'),
+        
+        
         # Tools
         os.path.join('button', 'ctrl', 'ServicePackToolsButton.brctr.json5'),
         os.path.join('button', 'ctrl', 'ServicePackTopButton.brctr.json5'),
@@ -494,6 +496,7 @@ asset_in_files = {
     ],
     os.path.join('Scene', 'UI', 'MenuSingleSP.arc.lzma'): [
         os.path.join('button', 'ctrl', 'SettingsButton.brctr.json5'),
+        os.path.join('button', 'ctrl', 'WatchGhostConfirm.brctr.json5'),
         # Explanation text with 2 lines
         os.path.join('bg', 'blyt', 'obi_bottom.brlyt.json5'),
         os.path.join('bg', 'blyt', 'obi_bottom_message.brlyt.json5'),

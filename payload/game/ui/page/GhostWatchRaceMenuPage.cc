@@ -1,16 +1,11 @@
 #include "GhostWatchRaceMenuPage.hh"
 
 namespace UI {
-
 static const RaceMenuPage::ButtonId ghostWatchPauseButtons[] = {
-        RaceMenuPage::ButtonId::Continue2,
-        RaceMenuPage::ButtonId::Restart3,
-        RaceMenuPage::ButtonId::BattleGhost,
-        RaceMenuPage::ButtonId::ChangeGhostData,
-        RaceMenuPage::ButtonId::ChangeCourse,
-        RaceMenuPage::ButtonId::ChangeCharacter,
-        RaceMenuPage::ButtonId::Settings,
-        RaceMenuPage::ButtonId::Quit1,
+    RaceMenuPage::ButtonId::ContinueReplay,
+    RaceMenuPage::ButtonId::Restart3,
+    RaceMenuPage::ButtonId::Settings,
+    RaceMenuPage::ButtonId::QuitReplay,
 };
 
 s32 GhostWatchRaceMenuPage::getButtonCount() {

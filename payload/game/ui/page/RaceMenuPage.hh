@@ -68,6 +68,7 @@ private:
     void onNextButtonFront(PushButton *button, u32 localPlayerId);
     void onSettingsButtonFront(PushButton *button, u32 localPlayerId);
     void onChangeGhostDataButtonFront(PushButton *button, u32 localPlayerId);
+    void goToPowerOff(PushButton *button, u32 localPlayerId);
 
     u8 _044[0x344 - 0x044];
 };
